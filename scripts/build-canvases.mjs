@@ -35,7 +35,7 @@ const portraitCanvas = (id, name, description, batch) =>
         prompt: `Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.
 Character: {{question}}`,
       }),
-      node('portraits', 'image', 'portraits', 500, { batch, width: 320, height: 400, prompt: `${SAFE}, adult, {{inputs}}`, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
+      node('portraits', 'image', 'portraits', 500, { batch, width: 512, height: 512, prompt: `${SAFE}, adult, {{inputs}}`, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
     ],
     [edge('in', 'prompt'), edge('prompt', 'portraits')],
   );
@@ -287,7 +287,7 @@ Reply with JSON only.`,
     'One illustration of the current scene (DungeonMind).',
     [
       node('in', 'input', 'input', 0),
-      node('scene', 'image', 'scene', 300, { batch: 1, width: 320, height: 400, prompt: `${SAFE}, dark fantasy illustration, painterly, moody light, no text, {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
+      node('scene', 'image', 'scene', 300, { batch: 1, width: 512, height: 512, prompt: `${SAFE}, dark fantasy illustration, painterly, moody light, no text, {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
     ],
     [edge('in', 'scene')],
   ),
