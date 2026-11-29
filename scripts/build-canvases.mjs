@@ -6,13 +6,15 @@ import { writeFileSync } from 'node:fs';
 const NUMBERS = `THE NUMBERS ARE THE SERVER'S. Never invent dice results, hit points, spell slots, gold or XP totals. Use only the results and party state you are given. If something needs a roll that wasn't made, don't resolve it.`;
 const TONE = `Tone: dark, mature, grounded fantasy. Vivid but concise. Always give distances in metres, never in feet. Second person for the party ("you"), third person for NPCs. Players may write with typos; understand what they mean. Everything you write is in English.`;
 
-// One size per role: Ollama reloads a model when its size changes, and smaller sizes let two models share a GPU.
-const STORY_CTX = 16384;
-const JSON_CTX = 12288;
+// One context size for every game block, the size HiveBot keeps its always-loaded model at: Ollama reloads a model
+// whenever the size changes (about 10 s, and HiveBot's warm copy is gone until it reloads it again).
+const STORY_CTX = 32768;
+const JSON_CTX = 32768;
 // A small or thinking model can go on writing forever and hold the GPU: every block has a ceiling and skips thinking.
 // Every picture: safe for work, adults only (server/src/safety.ts checks the words people add).
 // The safe words go FIRST in every image prompt and prompts stay short: fast models like Jeveration have no
-// negative prompt and read only the first ~90 words.
+// negative prompt, and Jeveration reads only the first CLIP block (75 tokens; the safe words take ~12, which leaves
+// about 35 words) and cuts its Qwen tokens at 128.
 const SAFE = 'safe for work, fully clothed, adults only';
 const UNSAFE = 'nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli';
 const limit = (maxTokens) => ({ maxTokens, think: false });
@@ -29,9 +31,10 @@ const portraitCanvas = (id, name, description, batch) =>
     [
       node('in', 'input', 'input', 0),
       node('prompt', 'llm', 'prompt', 250, {
-        ...limit(300),
+        ...limit(90),
+        numCtx: STORY_CTX,
         temperature: 0.7,
-        system: `You write prompts for an image model. Reply with the prompt only: one line, AT MOST 60 words, comma-separated, style words first, no preamble. Fast image models read only the first ~90 words. The character is always an adult and ${SAFE}: never nudity or anything sexual, never a child.`,
+        system: `You write prompts for an image model. Reply with the prompt only: one line, AT MOST 35 words, comma-separated, style words first, no preamble. The image model reads only the first ~35 words; everything after that is lost. The character is always an adult and ${SAFE}: never nudity or anything sexual, never a child.`,
         prompt: `Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.
 Character: {{question}}`,
       }),
