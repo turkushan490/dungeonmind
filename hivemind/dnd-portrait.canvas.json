@@ -26,7 +26,7 @@
         "maxTokens": 90,
         "think": false,
         "numCtx": 32768,
-        "keepAlive": "-1",
+        "keepAlive": "8760h",
         "temperature": 0.7,
         "system": "You write prompts for an image model. Reply with the prompt only: one line, AT MOST 35 words, comma-separated, style words first, no preamble. The image model reads only the first ~35 words; everything after that is lost. The character is always an adult and safe for work, fully clothed, adults only: never nudity or anything sexual, never a child.",
         "prompt": "Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.\nCharacter: {{question}}"

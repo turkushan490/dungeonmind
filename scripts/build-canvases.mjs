@@ -10,9 +10,9 @@ const TONE = `Tone: dark, mature, grounded fantasy. Vivid but concise. Always gi
 // whenever the size changes (about 10 s, and HiveBot's warm copy is gone until it reloads it again).
 const STORY_CTX = 32768;
 const JSON_CTX = 32768;
-// Game blocks keep their model loaded forever: HiveMind's keep-warm then also loads it again (at this size) when it
+// Game blocks keep their model loaded (a year): HiveMind's keep-warm then also loads it again (at this size) when it
 // went missing, so the DM never waits for a load.
-const KEEP_LOADED = '-1';
+const KEEP_LOADED = '8760h'; // a year: Ollama's /api/chat refuses the text "-1"
 // A small or thinking model can go on writing forever and hold the GPU: every block has a ceiling and skips thinking.
 // Every picture: safe for work, adults only (server/src/safety.ts checks the words people add).
 // The safe words go FIRST in every image prompt and prompts stay short: fast models like Jeveration have no
