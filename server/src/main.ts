@@ -8,6 +8,7 @@ import { recoverInterrupted, resumeInterrupted } from './game/turn.js';
 import { startScheduler } from './jobs.js';
 import { logProblem } from './problems.js';
 import { recoverSims } from './trainer/sim.js';
+import { updateCanvasesIfChanged } from './api/hivemind.js';
 
 process.on('unhandledRejection', (err) => {
   console.error('Unhandled rejection:', err);
@@ -34,3 +35,5 @@ process.once('SIGINT', stop);
 await app.listen({ port: config.port, host: config.host });
 // Give HiveMind a moment, then carry on with the turns the restart cut off.
 setTimeout(() => resumeInterrupted(interrupted), 5000).unref();
+// An update with new canvases (prompts, sizes, models) puts them in HiveMind by itself.
+setTimeout(() => void updateCanvasesIfChanged(), 3000).unref();

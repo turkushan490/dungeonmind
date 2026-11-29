@@ -10,6 +10,9 @@ const TONE = `Tone: dark, mature, grounded fantasy. Vivid but concise. Always gi
 // whenever the size changes (about 10 s, and HiveBot's warm copy is gone until it reloads it again).
 const STORY_CTX = 32768;
 const JSON_CTX = 32768;
+// Game blocks keep their model loaded forever: HiveMind's keep-warm then also loads it again (at this size) when it
+// went missing, so the DM never waits for a load.
+const KEEP_LOADED = '-1';
 // A small or thinking model can go on writing forever and hold the GPU: every block has a ceiling and skips thinking.
 // Every picture: safe for work, adults only (server/src/safety.ts checks the words people add).
 // The safe words go FIRST in every image prompt and prompts stay short: fast models like Jeveration have no
@@ -33,6 +36,7 @@ const portraitCanvas = (id, name, description, batch) =>
       node('prompt', 'llm', 'prompt', 250, {
         ...limit(90),
         numCtx: STORY_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.7,
         system: `You write prompts for an image model. Reply with the prompt only: one line, AT MOST 35 words, comma-separated, style words first, no preamble. The image model reads only the first ~35 words; everything after that is lost. The character is always an adult and ${SAFE}: never nudity or anything sexual, never a child.`,
         prompt: `Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.
@@ -64,6 +68,7 @@ const canvases = [
         ...limit(2000),
         json: true,
         numCtx: JSON_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.9,
         jsonSchema: `stage "pitches": {"pitches":[{"title":string,"hook":string,"tone":string,"themes":[string]}]} (exactly 4)
 stage "form": {"title":string,"summary":string,"fields":[{"id":string,"label":string,"type":"select"|"slider"|"text"|"multi","options"?:[string],"min"?:number,"max"?:number,"default":string|number|[string],"help"?:string}]} (5-9 fields)`,
@@ -91,6 +96,7 @@ If the stage is "form": design a setup form for THIS adventure: the questions th
         ...limit(800),
         json: true,
         numCtx: JSON_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.2,
         jsonSchema: `{"rolls":[{"id":string,"actor":string,"kind":"attack"|"save"|"check"|"damage"|"heal","ability"?:"str"|"dex"|"con"|"int"|"wis"|"cha","skill"?:string,"dc"?:number,"target"?:string,"targetAc"?:number,"adv"?:"adv"|"dis"|"none","dice"?:string,"bonus"?:number,"damageType"?:string,"weapon"?:string,"spell"?:string,"onHit"?:string,"onFail"?:string,"half"?:boolean,"features"?:[string],"reason":string}],
 "resources":[{"pc":string,"name":string,"amount":number}],
@@ -134,6 +140,7 @@ Rules:
       node('narration', 'llm', 'narration', 500, {
         ...limit(400),
         numCtx: STORY_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.85,
         system: `You are the Dungeon Master of an ongoing D&D 5e campaign ({{vars.ruleset}}). ${TONE}
 ${NUMBERS}
@@ -159,6 +166,7 @@ ${PARTY_CONTEXT}
         ...limit(1600),
         json: true,
         numCtx: JSON_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.2,
         jsonSchema: `{"deltas":[{"pc":string,"hp"?:number,"tempHp"?:number,"gold"?:number,"counters"?:{[name:string]:number},"addItems"?:[string],"removeItems"?:[string],"addConditions"?:[{"name":string,"rounds"?:number,"source"?:string}],"removeConditions"?:[string],"concentration"?:string|null}],
 "xp":[{"pc":string,"amount":number,"reason":string}],
@@ -209,6 +217,7 @@ Reply with JSON only.`,
         ...limit(1500),
         json: true,
         numCtx: JSON_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.2,
         jsonSchema: `{"patches":[{"section":"How to run"|"Story so far"|"Current scene"|"NPCs"|"Locations"|"Quests and open threads"|"Loot and items"|"Rulings made"|"Timeline","op":"replace"|"append","text":string}]}`,
         system: `You are the Chronicler. You keep the campaign file (markdown) accurate so the Dungeon Master never forgets anything. Return only the sections that change, as patches.
@@ -242,6 +251,7 @@ Reply with JSON only.`,
       node('answer', 'llm', 'answer', 500, {
         ...limit(600),
         numCtx: STORY_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.4,
         system: `You are the Dungeon Master answering an out-of-turn question from {{vars.asker}}: a rules question, or what their character knows or notices. ${TONE}
 - Answer briefly and accurately. Quote the rule when it's a rules question ({{vars.ruleset}}).
@@ -268,6 +278,7 @@ Reply with JSON only.`,
         ...limit(2500),
         json: true,
         numCtx: JSON_CTX,
+        keepAlive: KEEP_LOADED,
         temperature: 0.6,
         jsonSchema: `{"name":string,"species":string,"subspecies"?:string,"class":string,"subclass"?:string,"background":string,"level":number,"abilities":{"str":number,"dex":number,"con":number,"int":number,"wis":number,"cha":number},"abilityMethod":"standard"|"pointbuy","backgroundBonus"?:{[ability:string]:number},"skills":[string],"cantrips":[string],"spells":[string],"equipment":[string],"alignment"?:string,"appearance":string,"personality":string,"backstory":string}`,
         system: `You build legal D&D 5e ({{vars.ruleset}}) player characters at level {{vars.level}}. Use only the options listed. Base ability scores BEFORE species/background bonuses, using the standard array (15,14,13,12,10,8) or 27-point buy. Skills: the class's allowed choices (ids like "stealth"). Spells: ids from the class list, within the character's slot levels and counts. Reply with JSON only.`,

@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { RULESETS, type Ruleset } from '@dungeonmind/shared';
 import { requireAdmin, requireUser } from '../auth/index.js';
 import { getSetting, json, setSetting } from '../db.js';
 import { canvasFiles, health, hivemindSettings, installCanvases, listModels, memoryImport, pullModel, saveHivemindSettings, type ModelRoles } from '../hivemind.js';
 import { memoryEntries } from '../rules/index.js';
+import { logProblem } from '../problems.js';
 import { installNightly, originOf } from '../trainer/nightly.js';
 
 interface InstallState {
@@ -15,6 +17,28 @@ interface InstallState {
 
 const state = (): InstallState => json<InstallState>(getSetting('hivemind.installed'), {});
 const saveState = (s: InstallState) => setSetting('hivemind.installed', JSON.stringify(s));
+
+/** What the installed canvases were made from: the canvas files and the models picked in Settings. */
+const canvasHash = () => createHash('sha256').update(JSON.stringify([canvasFiles(), hivemindSettings().models])).digest('hex');
+
+/**
+ * At start: when an update changed the canvases (or the models changed without a reinstall), install them again
+ * in HiveMind by itself, so nobody has to press "Install / update canvases" after an update. Only once a connection
+ * is set up; a failure is tried again at the next start.
+ */
+export async function updateCanvasesIfChanged() {
+  const s = hivemindSettings();
+  if (!s.token || !s.url) return;
+  const hash = canvasHash();
+  if (getSetting('hivemind.canvasHash') === hash) return;
+  try {
+    const canvases = await installCanvases();
+    saveState({ ...state(), canvases, canvasesAt: new Date().toISOString() });
+    if (canvases.every((c) => c.ok)) setSetting('hivemind.canvasHash', hash);
+  } catch (err) {
+    logProblem('hivemind', err, 'Updating the canvases in HiveMind after an update');
+  }
+}
 
 /** Sets the DM model (story + JSON blocks) and reinstalls the canvases; the AI Trainer promotes through this too. */
 export async function setDmModel(providerId: string, model: string, opts: { pull?: boolean; roles?: ('story' | 'json')[] } = {}) {
@@ -65,6 +89,7 @@ export function hivemindRoutes(app: FastifyInstance) {
   app.post('/api/hivemind/install', { preHandler: requireAdmin }, async (req) => {
     const canvases = await installCanvases();
     saveState({ ...state(), canvases, canvasesAt: new Date().toISOString() });
+    if (canvases.every((c) => c.ok)) setSetting('hivemind.canvasHash', canvasHash());
     // The AI Trainer's nightly workflow comes along (when HiveMind has schedules).
     const nightly = await installNightly(req.user!.id, originOf(req)).catch((err) => ({ ok: false, error: (err as Error).message }));
     return { canvases, nightly };
