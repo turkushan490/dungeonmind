@@ -24,7 +24,9 @@ startRollTimers();
 void moveImagesToHiveMind();
 
 // Clean stop (docker stop, Unraid update): Node as PID 1 ignores SIGTERM unless handled.
+// Open player connections (websockets) can keep app.close() waiting forever: stop hard after 10 seconds.
 const stop = async () => {
+  setTimeout(() => process.exit(0), 10_000).unref();
   await cancelActiveRuns();
   await app.close().catch(() => {});
   process.exit(0);
