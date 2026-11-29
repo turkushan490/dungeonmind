@@ -9,7 +9,7 @@ import { deleteFile, fetchFile, HiveMindError, imagePaths, runCanvas, withRetry 
 import { deleteImage, saveImage } from '../images.js';
 import { think } from '../game/queue.js';
 import { logProblem } from '../problems.js';
-import { SAFE_WORDS, unsafeReason, withoutUnsafe } from '../safety.js';
+import { SAFE_WORDS, shortPrompt, unsafeReason, withoutUnsafe } from '../safety.js';
 import { loadCharacter, saveCharacter } from './characters.js';
 import { gameFor } from './games.js';
 
@@ -83,7 +83,7 @@ export function portraitRoutes(app: FastifyInstance) {
     if (g.settings.sceneImages === false) return reply.code(409).send({ error: 'The host turned scene pictures off for this game' });
     if (g.state.paintingSince && Date.now() - g.state.paintingSince < PAINTING_MS) return reply.code(409).send({ error: 'A picture is already being painted' });
     const told = g.state.scenePrompt || readLog(g.id, { limit: 20, kinds: ['narration'] }).at(-1)?.text.slice(0, 600);
-    const prompt = told && withoutUnsafe(told);
+    const prompt = told && shortPrompt(withoutUnsafe(told));
     if (!prompt) return reply.code(409).send({ error: 'Nothing has happened yet to paint' });
     g.state.paintingSince = Date.now();
     saveGame(g);

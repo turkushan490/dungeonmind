@@ -19,3 +19,6 @@ export function unsafeReason(text: string): string | undefined {
 
 /** For text the AI wrote (a scene): the blocked words come out instead of refusing the picture. */
 export const withoutUnsafe = (text: string) => text.replace(new RegExp(BLOCKED.source, 'gi'), '').replace(/\s{2,}/g, ' ').trim();
+
+/** Fast image models (Jeveration) read only ~90 words, and the canvas puts the safe words in front: keep the rest to 60. */
+export const shortPrompt = (text: string, words = 60) => text.replace(/\s+/g, ' ').trim().split(' ').slice(0, words).join(' ');

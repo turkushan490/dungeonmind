@@ -11,6 +11,8 @@ const STORY_CTX = 16384;
 const JSON_CTX = 12288;
 // A small or thinking model can go on writing forever and hold the GPU: every block has a ceiling and skips thinking.
 // Every picture: safe for work, adults only (server/src/safety.ts checks the words people add).
+// The safe words go FIRST in every image prompt and prompts stay short: fast models like Jeveration have no
+// negative prompt and read only the first ~90 words.
 const SAFE = 'safe for work, fully clothed, adults only';
 const UNSAFE = 'nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli';
 const limit = (maxTokens) => ({ maxTokens, think: false });
@@ -29,11 +31,11 @@ const portraitCanvas = (id, name, description, batch) =>
       node('prompt', 'llm', 'prompt', 250, {
         ...limit(300),
         temperature: 0.7,
-        system: `You write prompts for an image model. Reply with one paragraph only, no preamble. The picture is always ${SAFE}: never nudity or anything sexual, never a child.`,
-        prompt: `Write an image prompt for a fantasy character portrait: head and shoulders, dramatic painterly lighting, dark fantasy, detailed face, no text, ${SAFE}. Style: {{vars.style}}.
+        system: `You write prompts for an image model. Reply with the prompt only: one line, AT MOST 60 words, comma-separated, style words first, no preamble. Fast image models read only the first ~90 words. The character is always an adult and ${SAFE}: never nudity or anything sexual, never a child.`,
+        prompt: `Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.
 Character: {{question}}`,
       }),
-      node('portraits', 'image', 'portraits', 500, { batch, width: 320, height: 400, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
+      node('portraits', 'image', 'portraits', 500, { batch, width: 320, height: 400, prompt: `${SAFE}, adult, {{inputs}}`, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
     ],
     [edge('in', 'prompt'), edge('prompt', 'portraits')],
   );
@@ -174,7 +176,7 @@ ${PARTY_CONTEXT}
 - "zones" + "positions": the named areas of the current scene with distances in feet between them, and who stands where (every PC and NPC present).
 - "choices": for EVERY player character exactly 4 short, distinct, actionable options that fit their class and situation (the player can always write their own).
 - "speakers": who speaks in the narration, in order, starting with the narrator.
-- "image": a one-sentence visual description of the scene for an illustration when the scene changes a lot, else null.
+- "image": a one-sentence visual description of the scene (at most 40 words, what is seen, no names) for an illustration when the scene changes a lot, else null.
 - "sceneEnd": true when this scene is over (a rest, a journey, a chapter end).
 - "summary": one line of what happened.
 Reply with JSON only.`,
@@ -285,7 +287,7 @@ Reply with JSON only.`,
     'One illustration of the current scene (DungeonMind).',
     [
       node('in', 'input', 'input', 0),
-      node('scene', 'image', 'scene', 300, { batch: 1, width: 320, height: 400, prompt: `Dark fantasy illustration, cinematic, painterly, moody light, no text, ${SAFE}: {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
+      node('scene', 'image', 'scene', 300, { batch: 1, width: 320, height: 400, prompt: `${SAFE}, dark fantasy illustration, painterly, moody light, no text, {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
     ],
     [edge('in', 'scene')],
   ),

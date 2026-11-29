@@ -26,8 +26,8 @@
         "maxTokens": 300,
         "think": false,
         "temperature": 0.7,
-        "system": "You write prompts for an image model. Reply with one paragraph only, no preamble. The picture is always safe for work, fully clothed, adults only: never nudity or anything sexual, never a child.",
-        "prompt": "Write an image prompt for a fantasy character portrait: head and shoulders, dramatic painterly lighting, dark fantasy, detailed face, no text, safe for work, fully clothed, adults only. Style: {{vars.style}}.\nCharacter: {{question}}"
+        "system": "You write prompts for an image model. Reply with the prompt only: one line, AT MOST 60 words, comma-separated, style words first, no preamble. Fast image models read only the first ~90 words. The character is always an adult and safe for work, fully clothed, adults only: never nudity or anything sexual, never a child.",
+        "prompt": "Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.\nCharacter: {{question}}"
       }
     },
     {
@@ -42,6 +42,7 @@
         "batch": 4,
         "width": 320,
         "height": 400,
+        "prompt": "safe for work, fully clothed, adults only, adult, {{inputs}}",
         "negative": "text, watermark, blurry, deformed hands, extra limbs, nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli"
       }
     }
