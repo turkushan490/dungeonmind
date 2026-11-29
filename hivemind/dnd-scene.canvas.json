@@ -26,6 +26,7 @@
         "batch": 1,
         "width": 512,
         "height": 512,
+        "saveFolder": "DM/scenes",
         "prompt": "safe for work, fully clothed, adults only, dark fantasy illustration, painterly, moody light, no text, {{question}}",
         "negative": "text, watermark, blurry, nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli"
       }

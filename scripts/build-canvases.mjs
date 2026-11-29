@@ -14,6 +14,8 @@ const JSON_CTX = 32768;
 // went missing, so the DM never waits for a load.
 const KEEP_LOADED = '8760h'; // a year: Ollama's /api/chat refuses the text "-1"
 // A small or thinking model can go on writing forever and hold the GPU: every block has a ceiling and skips thinking.
+// ComfyUI keeps its copies by kind: output/HiveMind/DM/characters (portraits), DM/scenes; new kinds (maps, items …) get
+// their own DM/<kind> folder.
 // Every picture: safe for work, adults only (server/src/safety.ts checks the words people add).
 // The safe words go FIRST in every image prompt and prompts stay short: fast models like Jeveration have no
 // negative prompt, and Jeveration reads only the first CLIP block (75 tokens; the safe words take ~12, which leaves
@@ -42,7 +44,7 @@ const portraitCanvas = (id, name, description, batch) =>
         prompt: `Write an image prompt for a fantasy character portrait. Start with the style: {{vars.style}}, head and shoulders, dramatic lighting, detailed face, no text. Then the character's looks.
 Character: {{question}}`,
       }),
-      node('portraits', 'image', 'portraits', 500, { batch, width: 512, height: 512, prompt: `${SAFE}, adult, {{inputs}}`, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
+      node('portraits', 'image', 'portraits', 500, { batch, width: 512, height: 512, saveFolder: 'DM/characters', prompt: `${SAFE}, adult, {{inputs}}`, negative: `text, watermark, blurry, deformed hands, extra limbs, ${UNSAFE}` }),
     ],
     [edge('in', 'prompt'), edge('prompt', 'portraits')],
   );
@@ -301,7 +303,7 @@ Reply with JSON only.`,
     'One illustration of the current scene (DungeonMind).',
     [
       node('in', 'input', 'input', 0),
-      node('scene', 'image', 'scene', 300, { batch: 1, width: 512, height: 512, prompt: `${SAFE}, dark fantasy illustration, painterly, moody light, no text, {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
+      node('scene', 'image', 'scene', 300, { batch: 1, width: 512, height: 512, saveFolder: 'DM/scenes', prompt: `${SAFE}, dark fantasy illustration, painterly, moody light, no text, {{question}}`, negative: `text, watermark, blurry, ${UNSAFE}` }),
     ],
     [edge('in', 'scene')],
   ),

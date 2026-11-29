@@ -44,6 +44,7 @@
         "batch": 4,
         "width": 512,
         "height": 512,
+        "saveFolder": "DM/characters",
         "prompt": "safe for work, fully clothed, adults only, adult, {{inputs}}",
         "negative": "text, watermark, blurry, deformed hands, extra limbs, nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli"
       }
