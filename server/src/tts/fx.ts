@@ -1,8 +1,26 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import type { Fx } from './voices.js';
 
-let has: boolean | undefined;
-export const hasFfmpeg = () => (has ??= spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0);
+/**
+ * Which ffmpeg to run: FFMPEG_PATH, else the one on the PATH (the Docker image installs it), else the static build
+ * that ships in node_modules (ffmpeg-static), so hosts without ffmpeg (turkpanel, a plain Node install) still get it.
+ */
+function findFfmpeg(): string | undefined {
+  const works = (bin: string) => spawnSync(bin, ['-version'], { stdio: 'ignore' }).status === 0;
+  if (process.env.FFMPEG_PATH && works(process.env.FFMPEG_PATH)) return process.env.FFMPEG_PATH;
+  if (works('ffmpeg')) return 'ffmpeg';
+  try {
+    const bundled = createRequire(import.meta.url)('ffmpeg-static') as string | null;
+    if (bundled && existsSync(bundled) && works(bundled)) return bundled;
+  } catch {}
+  return undefined;
+}
+
+let bin: string | null | undefined;
+const ffmpeg = () => (bin === undefined ? (bin = findFfmpeg() ?? null) : bin);
+export const hasFfmpeg = () => !!ffmpeg();
 
 /** ffmpeg audio filters for monster and other voices. */
 export function filterFor(fx: Fx, rate: number): string | undefined {
@@ -31,7 +49,7 @@ export function encode(wav: Buffer, fx: Fx, rate: number): Promise<{ data: Buffe
   const filter = filterFor(fx, rate);
   const args = ['-hide_banner', '-loglevel', 'error', '-f', 'wav', '-i', 'pipe:0', ...(filter ? ['-af', filter] : []), '-c:a', 'libopus', '-b:a', '48k', '-f', 'ogg', 'pipe:1'];
   return new Promise((ok, fail) => {
-    const p = spawn('ffmpeg', args);
+    const p = spawn(ffmpeg()!, args);
     const out: Buffer[] = [];
     const err: Buffer[] = [];
     p.stdout.on('data', (d) => out.push(d));
