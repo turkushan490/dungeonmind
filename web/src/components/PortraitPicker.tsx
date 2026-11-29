@@ -77,7 +77,7 @@ export function PortraitPicker({ c, onChanged }: { c: Character; onChanged: (c: 
           {options.map((o) => (
             <div key={o} className={`dm-pop relative overflow-hidden rounded-lg border-2 ${c.portrait === o ? 'border-indigo-400' : 'border-transparent hover:border-indigo-700'}`}>
               <button className="block w-full" title="Use this portrait" onClick={async () => onChanged(await api<Character>(`/api/characters/${c.id}/portrait`, { body: { url: o } }))}>
-                <img src={o} alt="Portrait option" className="aspect-[4/5] w-full object-cover" />
+                <img src={o} alt="Portrait option" className="aspect-square w-full object-cover" />
               </button>
               {c.portrait === o ? (
                 <span className="absolute left-1 top-1 rounded bg-indigo-600 px-1.5 text-[10px] text-white">In use</span>

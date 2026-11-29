@@ -40,8 +40,8 @@
       },
       "config": {
         "batch": 4,
-        "width": 320,
-        "height": 400,
+        "width": 512,
+        "height": 512,
         "prompt": "safe for work, fully clothed, adults only, adult, {{inputs}}",
         "negative": "text, watermark, blurry, deformed hands, extra limbs, nsfw, nude, naked, nudity, nipples, sexual, explicit, erotic, lingerie, underwear, cleavage, child, children, kid, minor, underage, teen, baby, loli"
       }
