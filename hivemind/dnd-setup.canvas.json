@@ -26,7 +26,7 @@
         "maxTokens": 2000,
         "think": false,
         "json": true,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.9,
         "jsonSchema": "stage \"pitches\": {\"pitches\":[{\"title\":string,\"hook\":string,\"tone\":string,\"themes\":[string]}]} (exactly 4)\nstage \"form\": {\"title\":string,\"summary\":string,\"fields\":[{\"id\":string,\"label\":string,\"type\":\"select\"|\"slider\"|\"text\"|\"multi\",\"options\"?:[string],\"min\"?:number,\"max\"?:number,\"default\":string|number|[string],\"help\"?:string}]} (5-9 fields)",

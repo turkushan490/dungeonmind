@@ -40,7 +40,7 @@
         "maxTokens": 2500,
         "think": false,
         "json": true,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.6,
         "jsonSchema": "{\"name\":string,\"species\":string,\"subspecies\"?:string,\"class\":string,\"subclass\"?:string,\"background\":string,\"level\":number,\"abilities\":{\"str\":number,\"dex\":number,\"con\":number,\"int\":number,\"wis\":number,\"cha\":number},\"abilityMethod\":\"standard\"|\"pointbuy\",\"backgroundBonus\"?:{[ability:string]:number},\"skills\":[string],\"cantrips\":[string],\"spells\":[string],\"equipment\":[string],\"alignment\"?:string,\"appearance\":string,\"personality\":string,\"backstory\":string}",

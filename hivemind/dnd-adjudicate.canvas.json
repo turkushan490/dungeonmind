@@ -41,7 +41,7 @@
         "maxTokens": 800,
         "think": false,
         "json": true,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.2,
         "jsonSchema": "{\"rolls\":[{\"id\":string,\"actor\":string,\"kind\":\"attack\"|\"save\"|\"check\"|\"damage\"|\"heal\",\"ability\"?:\"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\",\"skill\"?:string,\"dc\"?:number,\"target\"?:string,\"targetAc\"?:number,\"adv\"?:\"adv\"|\"dis\"|\"none\",\"dice\"?:string,\"bonus\"?:number,\"damageType\"?:string,\"weapon\"?:string,\"spell\"?:string,\"onHit\"?:string,\"onFail\"?:string,\"half\"?:boolean,\"features\"?:[string],\"reason\":string}],\n\"resources\":[{\"pc\":string,\"name\":string,\"amount\":number}],\n\"refused\":[{\"pc\":string,\"reason\":string}],\n\"notes\"?:string}",

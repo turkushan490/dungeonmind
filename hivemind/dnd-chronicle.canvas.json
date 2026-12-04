@@ -26,7 +26,7 @@
         "maxTokens": 1500,
         "think": false,
         "json": true,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.2,
         "jsonSchema": "{\"patches\":[{\"section\":\"How to run\"|\"Story so far\"|\"Current scene\"|\"NPCs\"|\"Locations\"|\"Quests and open threads\"|\"Loot and items\"|\"Rulings made\"|\"Timeline\",\"op\":\"replace\"|\"append\",\"text\":string}]}",

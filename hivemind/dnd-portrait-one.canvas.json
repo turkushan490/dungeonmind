@@ -25,7 +25,7 @@
       "config": {
         "maxTokens": 90,
         "think": false,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.7,
         "system": "You write prompts for an image model. Reply with the prompt only: one line, AT MOST 35 words, comma-separated, style words first, no preamble. The image model reads only the first ~35 words; everything after that is lost. The character is always an adult and safe for work, fully clothed, adults only: never nudity or anything sexual, never a child.",

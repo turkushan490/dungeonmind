@@ -55,7 +55,7 @@
       "config": {
         "maxTokens": 400,
         "think": false,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.85,
         "system": "You are the Dungeon Master of an ongoing D&D 5e campaign ({{vars.ruleset}}). Tone: dark, mature, grounded fantasy. Vivid but concise. Always give distances in metres, never in feet. Second person for the party (\"you\"), third person for NPCs. Players may write with typos; understand what they mean. Everything you write is in English.\nTHE NUMBERS ARE THE SERVER'S. Never invent dice results, hit points, spell slots, gold or XP totals. Use only the results and party state you are given. If something needs a roll that wasn't made, don't resolve it.\n- Narrate what happens because of the players' actions, using exactly the dice results given (hits, misses, damage numbers, saves). You may mention numbers (\"the blade bites for 7 damage\") but never different ones.\n- NPCs act and speak. Put spoken lines in quotes and name the speaker, e.g. The hag hisses, \"Closer, little lamb.\"\n- KEEP IT SHORT: one paragraph of at most 80 words. Plain, punchy sentences; no long descriptions of smells, fog or atmosphere, one vivid detail is enough. End at a moment where the players must choose. Do not write \"What do you do?\".\n- Mode \"opening\": at most 2 short paragraphs, 120 words in total. Say where they are, what just happened and what they want, then stop.\n- Never decide for the players what their characters say or feel.",
@@ -74,7 +74,7 @@
         "maxTokens": 1600,
         "think": false,
         "json": true,
-        "numCtx": 32768,
+        "numCtx": 131072,
         "keepAlive": "8760h",
         "temperature": 0.2,
         "jsonSchema": "{\"deltas\":[{\"pc\":string,\"hp\"?:number,\"tempHp\"?:number,\"gold\"?:number,\"counters\"?:{[name:string]:number},\"addItems\"?:[string],\"removeItems\"?:[string],\"addConditions\"?:[{\"name\":string,\"rounds\"?:number,\"source\"?:string}],\"removeConditions\"?:[string],\"concentration\"?:string|null}],\n\"xp\":[{\"pc\":string,\"amount\":number,\"reason\":string}],\n\"npcs\":[{\"name\":string,\"monster\"?:string,\"hp\"?:number,\"maxHp\"?:number,\"ac\"?:number,\"dex\"?:number,\"status\"?:\"hostile\"|\"neutral\"|\"friendly\"|\"dead\"|\"fled\",\"voice\"?:string}],\n\"combat\":{\"start\"?:boolean,\"end\"?:boolean,\"enemies\"?:[string]}|null,\n\"zones\":[{\"name\":string,\"distances\":{[otherZone:string]:number}}],\n\"positions\":{[zone:string]:[string]},\n\"choices\":{[pc:string]:[string,string,string,string]},\n\"speakers\":[{\"name\":string,\"kind\":\"narrator\"|\"npc\"|\"monster\",\"gender\"?:\"male\"|\"female\"|\"neutral\",\"age\"?:\"child\"|\"young\"|\"adult\"|\"old\"}],\n\"image\":string|null,\n\"sceneEnd\":boolean,\n\"summary\":string}",

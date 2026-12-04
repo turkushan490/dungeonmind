@@ -8,8 +8,8 @@ const TONE = `Tone: dark, mature, grounded fantasy. Vivid but concise. Always gi
 
 // One context size for every game block, the size HiveBot keeps its always-loaded model at: Ollama reloads a model
 // whenever the size changes (about 10 s, and HiveBot's warm copy is gone until it reloads it again).
-const STORY_CTX = 32768;
-const JSON_CTX = 32768;
+const STORY_CTX = 131072;
+const JSON_CTX = 131072;
 // Game blocks keep their model loaded (a year): HiveMind's keep-warm then also loads it again (at this size) when it
 // went missing, so the DM never waits for a load.
 const KEEP_LOADED = '8760h'; // a year: Ollama's /api/chat refuses the text "-1"
